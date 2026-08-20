@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ducanhshop-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - mock-api
+    networks:
+      - ducanhshop-network
+    restart: unless-stopped
+
+  mock-api:
+    image: mockoon/cli:latest
+    container_name: mock-api
+    volumes:
+      - ./mock/mockoon-data.json:/data/mockoon-data.json
+    command: ["--data", "/data/mockoon-data.json", "--port", "3001"]
+    ports:
+      - "3001:3001"
+    networks:
+      - ducanhshop-network
+    restart: unless-stopped
+
+networks:
+  ducanhshop-network:
+    driver: bridge
